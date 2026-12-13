@@ -1,0 +1,26 @@
+{
+  "geode": "v6.1.0",
+  "gd": {
+    "win": "2.2091",
+    "mac": "2.2091",
+    "android": "2.2091",
+    "ios": "2.2091"
+  },
+  "id": "tobyadd.speedify",
+  "name": "Speedify",
+  "version": "v1.0.0",
+  "developers": [
+    "tobyadd"
+  ],
+  "description": "Adds custom 5x and 6x speed portals beside Geometry Dash's built-in speed portals.",
+  "tags": [
+    "gameplay",
+    "editor",
+    "enhancement"
+  ],
+  "resources": {
+    "sprites": [
+      "resources/speedify_*.png"
+    ]
+  }
+}

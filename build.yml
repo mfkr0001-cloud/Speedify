@@ -1,0 +1,84 @@
+name: Build Speedify v1.0.0
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iOS
+            target: iOS
+            runner: macos-latest
+          - name: Android32
+            target: Android32
+            runner: ubuntu-latest
+          - name: Android64
+            target: Android64
+            runner: ubuntu-latest
+          - name: Windows64
+            target: Win64
+            runner: windows-latest
+          - name: macOS
+            target: MacOS
+            runner: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build Geode mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: v6.1.0
+          target: ${{ matrix.target }}
+          build-config: Release
+          android-ndk-version: 29.0.14206865
+
+      - name: Upload platform build
+        uses: actions/upload-artifact@v7
+        with:
+          name: Speedify-${{ matrix.name }}-v1.0.0
+          path: ${{ steps.build.outputs.build-output }}/*.geode
+          if-no-files-found: error
+
+  package-six-distributions:
+    name: Package six distribution folders
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Download native platform artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: Speedify-*-v1.0.0
+          path: dist/platforms
+          merge-multiple: false
+
+      - name: Add Linux/Wine compatibility copy
+        shell: bash
+        run: |
+          mkdir -p dist/Linux-Wine
+          cp dist/platforms/Speedify-Windows64-v1.0.0/*.geode dist/Linux-Wine/
+          cat > dist/Linux-Wine/README.txt <<'EOF'
+          Linux/Wine compatibility copy
+          This is the Windows x64 Geode package for Geometry Dash running through
+          Wine/Proton. It is not a native Linux build.
+          EOF
+
+      - name: Assemble distribution ZIP
+        run: |
+          mkdir -p release
+          zip -r release/Speedify_v1.0.0_6-distributions.zip dist
+
+      - name: Upload six-distribution ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: Speedify-v1.0.0-6-targets
+          path: release/Speedify_v1.0.0_6-distributions.zip
+          if-no-files-found: error
