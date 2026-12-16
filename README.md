@@ -51,3 +51,17 @@ The 5x and 6x portals use custom object IDs. A level containing these portals re
 ## Verification status
 
 The archive contains source code and a CI workflow, not verified release binaries. A successful CI run and an in-game test of both portals are still required before distributing v1.0.0 as a working release.
+
+
+## Fixes in the supplied source revision
+
+- Added the Geode SDK with `add_subdirectory($ENV{GEODE_SDK} ...)` before
+  calling `setup_geode_mod`. This directly fixes the reported CMake configure
+  error: `Unknown CMake command "setup_geode_mod"`.
+- Set the project C++ standard to C++23, matching the current Geode example
+  project configuration.
+- Moved the 6x portal sprite into `resources/`, matching the resource glob in
+  `mod.json` (the original archive had a misspelled `resouces/` folder).
+
+These are source/configuration fixes. A successful compile and in-game portal
+registration still need to be verified by running the GitHub Actions workflow.
